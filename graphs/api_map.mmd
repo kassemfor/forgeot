@@ -1,0 +1,19 @@
+flowchart LR
+  Auth["/api/v1/auth & /orgs & /users"]
+  Cmd["/api/v1/command-center"]
+  Proj["/api/v1/projects & /requirements"]
+  Py["/api/v1/python & /git"]
+  Linux["/api/v1/linux & /ws/linux/{id}"]
+  Net["/api/v1/network"]
+  Modbus["/api/v1/modbus & /ws/modbus/{id}"]
+  Factory["/api/v1/factory & /ws/factory/{id}"]
+  Devices["/api/v1/devices & /approvals"]
+  Arch["/api/v1/architecture & /adrs & /scaffold"]
+  Tasks["/api/v1/tasks & /skills & /reviews & /traceability"]
+  GitHub["/api/v1/github"]
+  AI["/api/v1/ai"]
+  Edge["/api/v1/edge & /api/v1/edge-agent"]
+  Admin["/api/v1/admin & /health & /metrics"]
+
+  Auth --> Cmd --> Proj
+  Proj --> Py & Linux & Net & Modbus & Factory & Devices & Arch & Tasks & GitHub & AI & Edge & Admin

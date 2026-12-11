@@ -1,0 +1,59 @@
+name: ForgeOT CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: forgeot
+          POSTGRES_PASSWORD: forgeot_ci_password
+          POSTGRES_DB: forgeot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install backend & edge dependencies
+        run: |
+          pip install -e "./backend[dev]"
+          pip install -e "./edge-agent"
+      - name: Run unit, integration, security & performance tests
+        env:
+          FORGEOT_TEST_PG: "1"
+          FORGEOT_DATABASE_URL: postgresql+asyncpg://forgeot:forgeot_ci_password@127.0.0.1:5432/forgeot
+          FORGEOT_REDIS_URL: redis://127.0.0.1:6379/0
+          FORGEOT_DOCKER_ENABLED: "false"
+        run: pytest -v tests/unit tests/integration tests/security tests/performance
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install, lint & build frontend
+        working-directory: frontend
+        run: |
+          npm ci || npm install
+          npm run lint
+          npm run build

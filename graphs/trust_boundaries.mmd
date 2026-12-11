@@ -1,0 +1,7 @@
+flowchart TB
+  User["Engineer Browser"] -->|"TLS / JWT + RBAC"| DMZ["ForgeOT API Gateway & Frontend"]
+  DMZ -->|"Isolated Docker API (Backend Only)"| Sandbox["Zone 1: Ephemeral Python Sandbox (No Docker Socket, Non-Root, Net Policy)"]
+  DMZ -->|"Isolated Docker PTY"| Lab["Zone 2: Project Linux Lab (No Host Mounts, Non-Root)"]
+  DMZ -->|"Internal Bus"| SimZone["Zone 3: Virtual Factory & Modbus Simulators (Safe Default)"]
+  DMZ -->|"Outbound-Only mTLS + CA Cert + Signed Config"| EdgeDMZ["Zone 4: Customer OT Edge Agent (Allowlist + Read-Only Default + Human Write Gate)"]
+  EdgeDMZ -->|"Local Modbus TCP / RS-485"| OTNet["Zone 5: Physical PLC / RTU / Sensor Network (IEC 62443 Isolated)"]

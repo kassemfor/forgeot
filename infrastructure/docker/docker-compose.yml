@@ -1,0 +1,105 @@
+name: forgeot
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: forgeot-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-forgeot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-forgeot_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-forgeot}
+    ports:
+      - "5442:5432"
+    volumes:
+      - forgeot_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-forgeot} -d ${POSTGRES_DB:-forgeot}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: forgeot-redis
+    ports:
+      - "6390:6379"
+    volumes:
+      - forgeot_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    container_name: forgeot-backend
+    environment:
+      FORGEOT_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-forgeot}:${POSTGRES_PASSWORD:-forgeot_dev_pw}@postgres:5432/${POSTGRES_DB:-forgeot}
+      FORGEOT_REDIS_URL: redis://redis:6379/0
+      FORGEOT_JWT_SECRET: ${FORGEOT_JWT_SECRET:-dev-insecure-change-me-in-prod-forgeot-jwt-secret-key-64chars}
+      FORGEOT_ENCRYPTION_KEY: ${FORGEOT_ENCRYPTION_KEY:-Zm9yZ2VvdC1kZXYtZmVybmV0LWtleS0zMmJ5dGVzISE=}
+      FORGEOT_EDGE_SIGNING_SECRET: ${FORGEOT_EDGE_SIGNING_SECRET:-forgeot-dev-edge-hmac-signing-secret}
+      FORGEOT_WORKSPACES_ROOT: /var/lib/forgeot/workspaces
+      FORGEOT_ARTIFACTS_ROOT: /var/lib/forgeot/artifacts
+      FORGEOT_CERTS_ROOT: /var/lib/forgeot/certs
+      FORGEOT_MODBUS_BIND_HOST: 0.0.0.0
+      FORGEOT_DOCKER_ENABLED: "true"
+      FORGEOT_CORS_ORIGINS: '["http://localhost:3000","http://127.0.0.1:3000","http://frontend:3000"]'
+    ports:
+      - "8100:8100"
+      - "15100-15120:15100-15120"
+    volumes:
+      - forgeot_workspaces:/var/lib/forgeot/workspaces
+      - forgeot_artifacts:/var/lib/forgeot/artifacts
+      - forgeot_certs:/var/lib/forgeot/certs
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8100/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../../frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://127.0.0.1:8100}
+    container_name: forgeot-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://127.0.0.1:8100}
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: forgeot-prometheus
+    volumes:
+      - ../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - forgeot_promdata:/prometheus
+    ports:
+      - "9091:9090"
+    restart: unless-stopped
+
+volumes:
+  forgeot_pgdata:
+  forgeot_redisdata:
+  forgeot_workspaces:
+  forgeot_artifacts:
+  forgeot_certs:
+  forgeot_promdata:

@@ -1,0 +1,12 @@
+flowchart LR
+  Req["Requirement"] --> ADR["Architecture Decision (ADR)"]
+  Req --> Comp["Software Component"]
+  ADR --> Comp
+  Comp --> Mod["Module / Code Scaffold"]
+  Comp --> Task["Generated Dev Task"]
+  Task --> Dev["Assigned Developer (Skills Matrix)"]
+  Task --> Commit["Workspace Commit / GitHub PR"]
+  Commit --> Review["Code Review"]
+  Comp --> Test["Automated Unit / Integration / E2E Test"]
+  Task --> Test
+  Test --> Deploy["Deployment Package & Edge Target"]

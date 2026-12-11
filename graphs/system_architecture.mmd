@@ -1,0 +1,53 @@
+flowchart TB
+  subgraph Client["Browser Workbench (Next.js / TypeScript)"]
+    UI["15 Integrated Modules UI"]
+    Monaco["Monaco Editor"]
+    XTerm["xterm.js PTY Terminal"]
+    RFlow["React Flow Topology & C4 Canvas"]
+  end
+
+  subgraph ControlPlane["ForgeOT Modular Monolith (FastAPI / Python 3.13)"]
+    API["REST + WebSocket Gateway + RBAC"]
+    ProjSvc["Project & Traceability Engine"]
+    ArchSvc["Architecture-to-Dev Engine"]
+    TaskSvc["Tasks, Skills & Code Review"]
+    NetSvc["Network Policy & Diagnostics"]
+    ProtoSvc["Modbus TCP/RTU & Protocol Engine"]
+    SimSvc["Virtual Factory Physics Engine"]
+    ExecSvc["Container Sandbox Orchestrator"]
+    AISvc["AI Assistant (Multi-Provider + RAG)"]
+    EdgeSvc["Edge Control Plane & Internal CA"]
+  end
+
+  subgraph Data["Persistence & Observability"]
+    PG[("PostgreSQL 17 + Time-Series")]
+    Redis[("Redis 7 PubSub & RateLimit")]
+    Prom["Prometheus + Grafana"]
+  end
+
+  subgraph Execution["Isolated Execution Zone (No Docker Socket)"]
+    PyBox["Python Sandbox Containers (Non-Root)"]
+    LinuxBox["Ubuntu 24.04 Linux Labs"]
+    PtyBridge["Virtual Serial PTY Pairs"]
+  end
+
+  subgraph OT["OT Field / Edge Zone (Outbound Only)"]
+    EdgeAgent["ForgeOT Edge Agent (mTLS + Local SQLite Buffer)"]
+    HW["Physical PLCs / RTUs / RS-485"]
+  end
+
+  UI <-->|HTTPS / WSS| API
+  Monaco --> API
+  XTerm <-->|WS PTY Stream| API
+  RFlow --> API
+  API --> ProjSvc & ArchSvc & TaskSvc & NetSvc & ProtoSvc & SimSvc & ExecSvc & AISvc & EdgeSvc
+  ProjSvc & ArchSvc & TaskSvc & SimSvc --> PG
+  ProtoSvc & SimSvc --> Redis
+  ExecSvc -->|Control Plane Only| PyBox & LinuxBox
+  PyBox <-->|Real Modbus TCP / RTU| ProtoSvc
+  LinuxBox <-->|Real Modbus TCP / RTU| ProtoSvc
+  ProtoSvc <--> PtyBridge
+  SimSvc <--> ProtoSvc
+  EdgeAgent -->|Outbound mTLS + Signed Config| EdgeSvc
+  EdgeAgent <-->|Allowlisted Read/Write| HW
+  API --> Prom

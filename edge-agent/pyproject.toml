@@ -1,0 +1,18 @@
+[project]
+name = "forgeot-edge-agent"
+version = "1.0.0"
+description = "ForgeOT Secure Outbound-Only Industrial Edge Gateway Agent"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.28.0",
+    "pymodbus>=3.16.3",
+    "pyserial>=3.5",
+    "cryptography>=44.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["core*", "adapters*", "security*", "storage*"]

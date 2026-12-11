@@ -1,0 +1,20 @@
+[Unit]
+Description=ForgeOT Secure Outbound Edge Gateway Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=forgeot-edge
+Group=forgeot-edge
+EnvironmentFile=/etc/forgeot-edge/agent.env
+WorkingDirectory=/opt/forgeot-edge
+ExecStart=/opt/forgeot-edge/.venv/bin/python -m core.agent
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/forgeot-edge
+
+[Install]
+WantedBy=multi-user.target

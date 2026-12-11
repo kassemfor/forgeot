@@ -1,0 +1,49 @@
+{
+  "project": "ForgeOT",
+  "title": "ForgeOT – Industrial Software, Network & OT Engineering Platform",
+  "version": "0.1.0",
+  "phase": "verified-and-deployed",
+  "environment": {
+    "os": "macOS Darwin 27.2.0 arm64",
+    "python": "3.13.12",
+    "node": "22.22.3",
+    "docker": "29.10.1",
+    "playwright": "1.56.0"
+  },
+  "ports": {
+    "frontend": 3000,
+    "backend": 8100,
+    "postgres": 5442,
+    "redis": 6390,
+    "prometheus": 9091,
+    "modbus_sim_range": "15100-15299"
+  },
+  "modules": {
+    "command_center": "verified",
+    "python_studio": "verified",
+    "linux_lab": "verified",
+    "network_studio": "verified",
+    "modbus_workbench": "verified",
+    "virtual_factory": "verified",
+    "device_inventory": "verified",
+    "architecture_designer": "verified",
+    "arch_to_dev_engine": "verified",
+    "task_team_management": "verified",
+    "ai_assistant": "verified",
+    "edge_gateway": "verified",
+    "administration": "verified"
+  },
+  "verification": {
+    "backend_pg17_suite": "17 passed in 8.74s",
+    "playwright_e2e_suite": "1 passed in 5.03s",
+    "perf_30_modbus_reads_ms": 5.3,
+    "backup_restore": "verified (postgres:17-alpine)",
+    "docker_compose_stack": "healthy (postgres, redis, backend, frontend, prometheus)"
+  },
+  "hardware_validation": {
+    "physical_rig_available": false,
+    "hil_plan_status": "documented_in_docs/HARDWARE_VALIDATION.md",
+    "simulation_status": "verified_tcp_and_rtu_pty"
+  },
+  "last_updated": "2026-12-11T19:25:00-05:00"
+}

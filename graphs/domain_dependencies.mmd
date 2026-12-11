@@ -1,0 +1,29 @@
+flowchart LR
+  Core["core (config, security, rbac, audit)"]
+  DB["db (SQLAlchemy async, Alembic)"]
+  Proj["project_management"]
+  Arch["architecture_engine"]
+  Task["task_engine"]
+  Git["github_service / dulwich"]
+  Exec["python_studio & linux_lab"]
+  Net["network_studio"]
+  Proto["protocol_engine (PyModbus/PySerial)"]
+  Sim["simulation_engine (Virtual Factory)"]
+  Telem["telemetry_engine"]
+  Dev["device_management (Adapter Abstraction)"]
+  Edge["edge_gateway"]
+  AI["ai_engine"]
+
+  DB --> Core
+  Proj --> DB & Core
+  Arch --> Proj
+  Task --> Arch & Proj
+  Git --> Proj & Task
+  Exec --> Proj & Core
+  Net --> Proj
+  Proto --> Dev
+  Dev --> Proj & Edge
+  Sim --> Proto & Dev & Telem
+  Telem --> DB & Core
+  Edge --> Core & DB
+  AI --> Proj & Arch & Dev & Telem & Core
